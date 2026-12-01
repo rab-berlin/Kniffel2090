@@ -270,7 +270,7 @@ Das ist ein Unterprogramm ohne `CALL` und ohne `RET`, mit einem Rücksprung, der
 >
 > — *Heinrich Heine*
 
-Im Emulator mit echtem Zufall lief alles prima. Auf dem echten Microtronic dagegen spuckte der Würfelbecher bereits im ersten Wurf großzügig *Kniffel*, *Vierlinge* und *Drillinge* aus, aber nie eine *Straße*. Der Grund: `RND` ist auf dem 2090 gar kein echter Zufallsgenerator, sondern ein schnöder Zähler. 
+Im Emulator mit "gutem" Zufall lief alles prima. Auf dem echten Microtronic dagegen spuckte der Würfelbecher im ersten Wurf gefühlt immer das gleiche aus. Der Grund: `RND` ist auf dem 2090 gar kein echter Zufallsgenerator, sondern ein schnöder Zähler. 
 
 Höchste Zeit, den Mechanismus dieses "Zufallszählers" mal genauer unter die Lupe zu nehmen. Durch Testprogramme und Versuche hab ich schließlich herausgefunden:
 
@@ -287,7 +287,7 @@ Zufällig ist also nur der Zeitpunkt des Tastendrucks. Alles danach lässt sich 
 
 Wie im Anleitungsbuch, Teil 1, ursprünglich gelernt, hatte ich zunächst einen einfachen Algorithmus zum Würfeln implementiert. Und der ging so...
 
-#### Die alte Würfelroutine (Version 65)
+#### Die alte Würfelroutine
 
 ```
 Würfel   CMPI #0,AUGEN
@@ -354,28 +354,6 @@ Angezeigt wird 1 2 4 5 5. Aus den 16 möglichen Startwerten werden so genau 6 W�
 
 Jeder Wurf enthält eine 1, eine 2 und eine 5. Viermal gibt es einen *Pasch*, zweimal gar nichts. *Drilling*, *Kniffel* und *Straße* sind im ersten Wurf unmöglich.
 
-Moment mal – das passt nicht zu den *Kniffeln*, *Vierlingen* und *Drillingen* von oben! Des Rätsels Lösung steckt vermutlich in der Versionsgeschichte. Bis Version 57 begann die Routine so:
-
-```
-Würfel   CMPI #0,AUGEN
-         BRZ Zufall           Würfel im Becher: springen
-         RET
-Zufall   RND
-```
-
-Erst Version 65 hat daraus `BRC Zurück` gemacht und damit einen Befehl gespart. Für den Zähler ist das ein Unterschied: Liegt der Würfel im Becher, springt `BRZ Zufall` und zählt +3, während `BRC Zurück` nicht springt und nur +1 zählt. In Version 57 liegen zwischen zwei Würfeln also 28 Schritte, für D −4 statt −6. Und dann sehen die sechs Würfe ganz anders aus:
-
-| D beim 1. `RND` | Version 57 | Version 65 |
-|---|---|---|
-| 0, 7, E | 1 2 2 2 6 | 1 1 2 4 5 |
-| 1, 6, 8, D, F | 2 2 2 2 2 | 1 2 2 4 5 |
-| 2, 9 | 1 2 2 3 6 | 1 2 3 5 6 |
-| 3, A | 2 2 2 2 4 | 1 2 4 4 5 |
-| 4, B | 1 2 2 5 6 | 1 2 4 5 5 |
-| 5, C | 2 2 2 2 6 | 1 2 4 5 6 |
-
-Mit Version 57 war fast jeder dritte Wurf (5/16) ein *Kniffel* und drei von vier Würfen mindestens ein *Drilling* – mit Version 65 dagegen nie. Eine *Straße* gab es in beiden nicht. Ein einziger gesparter Befehl hat also aus dem Kniffel-Regen eine Kniffel-Dürre gemacht. Die Gegenprobe mit Version 65 am echten Gerät steht noch aus.
-
 Hilft ein anderer Abstand zwischen den Würfeln? Nein. Wenn ein Wert akzeptiert wird, steht in D immer genau die gewürfelte Augenzahl minus 1, egal wo der Zähler vorher stand. Der nächste Würfel hängt also nur vom vorigen ab, und der erste Würfel legt den ganzen Wurf fest. Sechs mögliche erste Würfel ergeben sechs mögliche Würfe. Ein anderer Abstand ändert nur, *welche* sechs: Bei 32 Schritten (D bleibt gleich) wäre jeder Wurf ein *Kniffel*, bei 33 (D + 1) jeder eine *Große Straße*. Helfen kann nur etwas, das beim Akzeptieren nicht verloren geht und von Würfel zu Würfel weitergetragen wird.
 
 #### Aller guten Probleme sind drei...
@@ -431,7 +409,7 @@ Außerdem:
 
 Häufigkeiten bei 1x Würfeln mit allen 5 Würfeln im Becher (hier durfte mein bester Freund und Simulant *Claude* helfen). Gerechnet ist mit dem gemessenen Zählermodell und allen 4096 Zählerständen, die nach einem Tastendruck gleich wahrscheinlich sind:
 
-| | Version 57 | Version 65 | neu | fair |
+| | ganz alte Version | alte Version | neue Version | fair |
 |---|---|---|---|---|
 | verschiedene Würfe | 6 | 6 | rund 1100 | 7776 |
 | *Kniffel* | 31 % | 0 % | 0,24 % | 0,08 % |
